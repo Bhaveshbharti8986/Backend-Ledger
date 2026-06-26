@@ -2,6 +2,7 @@ const userModel = require("../Models/user.Model");
 const jwt = require("jsonwebtoken");
 
 const config = require("../Config/config");
+const  {sendRegistrationEmail, sendOtpEmail} = require("../Services/email.Service");
 /**
  *-user register controller
  *-POST /api/auth/register
@@ -23,6 +24,9 @@ async function register(req, res) {
     const token = jwt.sign({ id: user._id }, config.JWT_SECRET, {
       expiresIn: "1d",
     });
+   await sendRegistrationEmail(user.email, user.name);
+  
+
     res.cookie("token", token, { httpOnly: true });
     res.status(201).json({
       success: true,
